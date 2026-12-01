@@ -1500,8 +1500,9 @@ verify_nfc_patches() {
 # back off (reverse-apply) as maintenance.  A later build re-applies them
 # through envsetup unless PATCH_SHADE=0 / PATCH_NFC stays unset.
 declare -A PATCH_SET_REPO=(
-  [systemui]="frameworks/base"     # device/infinix/X6532/patches/systemui
-  [nfc]="hardware/nxp/nfc"         # device/tecno/KL5/patches/nfc
+  [systemui]="frameworks/base"           # device/infinix/X6532/patches/systemui
+  [nfc]="hardware/nxp/nfc"               # device/tecno/KL5/patches/nfc
+  [wpa_supplicant]="external/wpa_supplicant_8" # device/*/patches/wpa_supplicant
 )
 
 # reverse-apply one set; a patch that is not applied is skipped, so running it
