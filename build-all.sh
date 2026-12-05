@@ -1707,6 +1707,11 @@ run_build() {
 
   cd "$ANDROID_ROOT" || return 1
 
+  # envsetup sources vendorsetup.sh before refreshing ANDROID_BUILD_TOP, and
+  # gettop() honors TOP.  Pin both to this tree before any device patches run.
+  export TOP="$PWD"
+  export ANDROID_BUILD_TOP="$PWD"
+
   # the ROM reads these at product-config time; the tree is restored below.
   # inject_product_lines verifies the lines really landed, so a tree that cannot
   # carry them is not built with a silently wrong config.
@@ -1723,28 +1728,32 @@ run_build() {
   fi
   [[ -n "$WITH_XGSI_LOGS" ]] && export WITH_XGSI_LOGS
 
-  # build/envsetup.sh is not nounset-safe - it reads $TOP before defaulting it, so
-  # our own set -u makes it die with "TOP: unbound variable".  Turn nounset off
-  # while the sourced envsetup, its lunch()/mka() helpers and the make run.
+  # envsetup and the ROM's shell helpers read unset optional variables.  Turn
+  # nounset off while sourcing them and running setup/build.
   set +u
-  # shellcheck disable=SC1091
-  source build/envsetup.sh >/dev/null
-  rc=$?
-  if [[ "$rc" -eq 0 ]]; then
-    # shellcheck disable=SC2086
-    $ROM_SETUP_CMD $(rom_setup_args "$product" "$variant"); rc=$?
-    if [[ "$rc" -ne 0 ]]; then
-      warn "$ROM_SETUP_CMD $(rom_setup_args "$product" "$variant") failed${LUNCH_RELEASE:+ - pass --release NAME}"
-      [[ -n "$ROM_RELEASE_FILE" ]] && warn "   release pin: $ROM_RELEASE_FILE"
+  # Keep setup in this shell so lunch and the build retain its functions and
+  # environment, and save patch/setup errors alongside the compiler output.
+  {
+    # shellcheck disable=SC1091
+    source build/envsetup.sh
+    rc=$?
+    if [[ "$rc" -eq 0 ]]; then
+      # shellcheck disable=SC2086
+      $ROM_SETUP_CMD $(rom_setup_args "$product" "$variant"); rc=$?
+      if [[ "$rc" -ne 0 ]]; then
+        warn "$ROM_SETUP_CMD $(rom_setup_args "$product" "$variant") failed${LUNCH_RELEASE:+ - pass --release NAME}"
+        [[ -n "$ROM_RELEASE_FILE" ]] && warn "   release pin: $ROM_RELEASE_FILE"
+      fi
     fi
-  fi
-  if [[ "$rc" -eq 0 && "$nfc" == "1" ]]; then
-    verify_nfc_patches "$devtree" || rc=1
-  fi
+    if [[ "$rc" -eq 0 && "$nfc" == "1" ]]; then
+      verify_nfc_patches "$devtree" || rc=1
+    fi
+  } >"$log" 2>&1
+  cat "$log"
 
   if [[ "$rc" -eq 0 ]]; then
     say "+ ${mk[*]}   (log: ${log#$ANDROID_ROOT/})"
-    "${mk[@]}" 2>&1 | tee "$log"
+    "${mk[@]}" 2>&1 | tee -a "$log"
     rc="${PIPESTATUS[0]}"
   fi
   set -u
