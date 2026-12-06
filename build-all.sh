@@ -1738,8 +1738,15 @@ run_build() {
     source build/envsetup.sh
     rc=$?
     if [[ "$rc" -eq 0 ]]; then
+      # a lunch left over from an earlier shell must not survive a failed one:
+      # mka would otherwise build that stale product instead of this one.
+      unset TARGET_PRODUCT TARGET_DEVICE TARGET_BUILD_VARIANT TARGET_RELEASE
       # shellcheck disable=SC2086
       $ROM_SETUP_CMD $(rom_setup_args "$product" "$variant"); rc=$?
+      if [[ "$rc" -eq 0 && "$ROM_LUNCH_STYLE" != "axion" && "$TARGET_PRODUCT" != "$product" ]]; then
+        err "$ROM_SETUP_CMD selected '${TARGET_PRODUCT:-nothing}' instead of '$product'"
+        rc=1
+      fi
       if [[ "$rc" -ne 0 ]]; then
         warn "$ROM_SETUP_CMD $(rom_setup_args "$product" "$variant") failed${LUNCH_RELEASE:+ - pass --release NAME}"
         [[ -n "$ROM_RELEASE_FILE" ]] && warn "   release pin: $ROM_RELEASE_FILE"
