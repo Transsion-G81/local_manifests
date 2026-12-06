@@ -27,7 +27,7 @@
   <remove-project path="device/mediatek/sepolicy_vndr" optional="true" />
   <project path="device/mediatek/sepolicy_vndr" name="LineageOS/android_device_mediatek_sepolicy_vndr" remote="gitbub" revision="lineage-23.2" />
   <remove-project path="hardware/mediatek" optional="true" />
-  <project path="hardware/mediatek" name="LineageOS/android_hardware_mediatek" remote="gitbub" revision="lineage-23.2" />
+  <project path="hardware/mediatek" name="LineageOS/android_hardware_mediatek" remote="gitbub" revision="lineage-24.0" />
   
   <!-- Hardware Millennium -->
   <project name="Swaggyxren/android_hardware_millennium" path="hardware/millennium" remote="gitbub" revision="seventeen" />
