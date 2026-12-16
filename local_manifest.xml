@@ -29,6 +29,8 @@
   <remove-project path="hardware/mediatek" optional="true" />
   <project path="hardware/mediatek" name="LineageOS/android_hardware_mediatek" remote="gitbub" revision="lineage-24.0" />
   
+  <project path="packages/apps/DtsSound" name="Transsion-G81/android_device_dts" remote="gitbub" revision="main" />
+
   <!-- Hardware Millennium -->
   <project name="Swaggyxren/android_hardware_millennium" path="hardware/millennium" remote="gitbub" revision="seventeen" />
   
