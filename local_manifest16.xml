@@ -4,8 +4,8 @@
 <remote name="gitbub" fetch="https://github.com/" />
 
   <!-- Infinix X6531 -->
-  <project name="Transsion-G81/android_device_infinix_X6531" path="device/infinix/X6531" remote="gitbub" revision="lineage-24.0" />
-  <project name="Transsion-G81/android_vendor_infinix_X6531" path="vendor/infinix/X6531" remote="gitbub" revision="lineage-24.0" />
+  <project name="Transsion-G81/android_device_infinix_X6531" path="device/infinix/X6531" remote="gitbub" revision="lineage-23.2" />
+  <project name="Transsion-G81/android_vendor_infinix_X6531" path="vendor/infinix/X6531" remote="gitbub" revision="lineage-23.2" />
   <project name="Transsion-G81/android_kernel_infinix_X6531" path="device/infinix/X6531-kernel" remote="gitbub" revision="lineage-23.2" />
 
   <!-- Infinix X6532 -->
